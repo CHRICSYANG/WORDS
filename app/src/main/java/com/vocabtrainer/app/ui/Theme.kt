@@ -68,8 +68,11 @@ fun VocabTheme(
 ) {
     val context = LocalContext.current
     val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> runCatching {
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        }.getOrElse {
+            if (darkTheme) DarkColors else LightColors
+        }
 
         darkTheme -> DarkColors
         else -> LightColors

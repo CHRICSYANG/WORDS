@@ -30,13 +30,18 @@ object MemoryCurve {
 }
 
 object DateUtils {
-    fun today(): Int = plusDays(0)
+    fun today(): Int {
+        val calendar = Calendar.getInstance()
+        return calendar.get(Calendar.YEAR) * 10000 +
+            (calendar.get(Calendar.MONTH) + 1) * 100 +
+            calendar.get(Calendar.DAY_OF_MONTH)
+    }
 
     fun plusDays(days: Int): Int = plusDays(today(), days)
 
     fun plusDays(date: Int, days: Int): Int {
         val calendar = Calendar.getInstance()
-        calendar.set(date / 10000, date / 100 % 100 - 1, date % 100)
+        calendar.set(date / 10000, date / 100 % 100 - 1, date % 100, 0, 0, 0)
         calendar.add(Calendar.DAY_OF_YEAR, days)
         return calendar.get(Calendar.YEAR) * 10000 +
             (calendar.get(Calendar.MONTH) + 1) * 100 +

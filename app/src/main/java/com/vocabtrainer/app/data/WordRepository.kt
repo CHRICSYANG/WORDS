@@ -7,9 +7,7 @@ class WordRepository(context: Context) {
 
     private val appContext = context.applicationContext
 
-    val units: List<WordUnit> by lazy { loadUnits() }
-
-    private fun loadUnits(): List<WordUnit> {
+    fun loadUnits(): List<WordUnit> {
         val text = appContext.assets.open("words.json").bufferedReader().use { it.readText() }
         val root = JSONObject(text)
         val unitArray = root.getJSONArray("units")

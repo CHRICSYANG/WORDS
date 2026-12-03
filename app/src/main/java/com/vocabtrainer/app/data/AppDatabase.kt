@@ -109,19 +109,19 @@ interface ReviewDao {
 @Database(
     entities = [ReviewWord::class, Favorite::class, DailyStat::class],
     version = 2,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun reviewDao(): ReviewDao
 
     companion object {
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
+        internal val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE `review_words` ADD COLUMN `correctCount` INTEGER NOT NULL DEFAULT 0")
-                db.execSQL("ALTER TABLE `review_words` ADD COLUMN `reviewCount` INTEGER NOT NULL DEFAULT 0")
-                db.execSQL("ALTER TABLE `review_words` ADD COLUMN `mastered` INTEGER NOT NULL DEFAULT 0")
-                db.execSQL("ALTER TABLE `review_words` ADD COLUMN `shortTermPending` INTEGER NOT NULL DEFAULT 0")
+                db.addColumnIfMissing("review_words", "correctCount", "INTEGER NOT NULL DEFAULT 0")
+                db.addColumnIfMissing("review_words", "reviewCount", "INTEGER NOT NULL DEFAULT 0")
+                db.addColumnIfMissing("review_words", "mastered", "INTEGER NOT NULL DEFAULT 0")
+                db.addColumnIfMissing("review_words", "shortTermPending", "INTEGER NOT NULL DEFAULT 0")
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `favorites` (" +
                         "`wordId` TEXT NOT NULL, `addedAt` INTEGER NOT NULL, PRIMARY KEY(`wordId`))"
@@ -145,5 +145,25 @@ abstract class AppDatabase : RoomDatabase() {
                     "vocab.db"
                 ).addMigrations(MIGRATION_1_2).build().also { instance = it }
             }
+    }
+}
+
+private fun SupportSQLiteDatabase.addColumnIfMissing(
+    table: String,
+    column: String,
+    definition: String
+) {
+    var exists = false
+    query("PRAGMA table_info(`$table`)").use { cursor ->
+        val nameIndex = cursor.getColumnIndex("name")
+        while (cursor.moveToNext()) {
+            if (nameIndex >= 0 && cursor.getString(nameIndex) == column) {
+                exists = true
+                break
+            }
+        }
+    }
+    if (!exists) {
+        execSQL("ALTER TABLE `$table` ADD COLUMN `$column` $definition")
     }
 }

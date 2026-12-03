@@ -37,6 +37,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -92,7 +93,8 @@ fun StudyScreen(unit: WordUnit, viewModel: VocabViewModel, onBack: () -> Unit) {
     var forgottenCount by remember(unit.no, mode, round) { mutableIntStateOf(0) }
     var retried by remember(unit.no, mode, round) { mutableStateOf(setOf<String>()) }
 
-    val allWords = remember(viewModel.units) { viewModel.units.flatMap { it.words } }
+    val units by viewModel.units.collectAsState()
+    val allWords = remember(units) { units.flatMap { it.words } }
     val item = queue.getOrNull(index)
     val options = remember(item?.uid) {
         item?.let { buildOptions(it.word, allWords) } ?: emptyList()

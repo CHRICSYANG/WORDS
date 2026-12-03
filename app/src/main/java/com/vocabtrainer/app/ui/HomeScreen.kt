@@ -26,6 +26,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -68,6 +69,8 @@ fun HomeScreen(
     onOpenFavorites: () -> Unit,
     onOpenSearch: () -> Unit
 ) {
+    val units by viewModel.units.collectAsState()
+    val wordsLoading by viewModel.wordsLoading.collectAsState()
     val reviewWords by viewModel.reviewWords.collectAsState()
     val unitReviewCounts by viewModel.unitReviewCounts.collectAsState()
     val unitMasteredCounts by viewModel.unitMasteredCounts.collectAsState()
@@ -93,10 +96,30 @@ fun HomeScreen(
             )
         }
     }
-    val unitRows = remember(viewModel.units) { viewModel.units.chunked(2) }
+    val unitRows = remember(units) { units.chunked(2) }
 
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
+
+    if (wordsLoading) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                CircularProgressIndicator()
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = "正在加载词库…",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        return
+    }
 
     Scaffold { innerPadding ->
         LazyColumn(
@@ -197,7 +220,7 @@ fun HomeScreen(
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
-                        text = "${viewModel.units.size} 个单元",
+                        text = "${units.size} 个单元",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

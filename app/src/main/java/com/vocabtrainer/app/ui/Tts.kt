@@ -21,36 +21,39 @@ class TtsSpeaker(context: Context) {
         private set
 
     init {
-        try {
+        runCatching {
             engine = TextToSpeech(context.applicationContext) { status ->
-                val current = engine
-                if (status == TextToSpeech.SUCCESS && current != null) {
-                    val result = current.setLanguage(Locale.US)
-                    state = if (result == TextToSpeech.LANG_MISSING_DATA ||
-                        result == TextToSpeech.LANG_NOT_SUPPORTED
-                    ) {
-                        TtsState.FAILED
+                runCatching {
+                    val current = engine
+                    if (status == TextToSpeech.SUCCESS && current != null) {
+                        val result = current.setLanguage(Locale.US)
+                        state = if (result == TextToSpeech.LANG_MISSING_DATA ||
+                            result == TextToSpeech.LANG_NOT_SUPPORTED
+                        ) {
+                            TtsState.FAILED
+                        } else {
+                            TtsState.READY
+                        }
                     } else {
-                        TtsState.READY
+                        state = TtsState.FAILED
                     }
-                } else {
-                    state = TtsState.FAILED
-                }
+                }.onFailure { state = TtsState.FAILED }
             }
-        } catch (e: Exception) {
-            state = TtsState.FAILED
-        }
+        }.onFailure { state = TtsState.FAILED }
     }
 
     fun speak(text: String) {
-        if (state == TtsState.READY) {
+        if (state != TtsState.READY) return
+        runCatching {
             engine?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "word-${text.hashCode()}")
-        }
+        }.onFailure { state = TtsState.FAILED }
     }
 
     fun shutdown() {
-        engine?.stop()
-        engine?.shutdown()
+        runCatching {
+            engine?.stop()
+            engine?.shutdown()
+        }
         engine = null
     }
 }

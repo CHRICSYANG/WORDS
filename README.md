@@ -1,8 +1,17 @@
-# 单词记忆（Words）v2.0.0
+# 单词记忆（Words）v2.0.1
 
 一个纯本地的安卓背单词 App：按 UNIT 选择词表，支持翻卡自评、英→中四选一、拼写填空三种练习模式；忘记的单词进入本地复习库，按记忆曲线安排复习，并带当天短期巩固、错词自适应间隔、阶段毕业后不再复习。界面为中文，支持深色模式与动态取色。
 
 单词数据来自用户提供的 `单词表v7.pdf`（扫描版），经 OCR 解析后整理为应用内置数据 `app/src/main/assets/words.json`，随工程一起入库，构建和运行都不依赖外部文件。
+
+## v2.0.1 修复（2026-12-03）
+
+- 修复启动即闪退：`DateUtils.today()` 与 `plusDays(days)` 互相递归，首页首次组合调用 `today()` 时触发 `StackOverflowError`。`today()` 改为直接读取系统日期。
+- 词库解析移到 IO 线程，首页增加加载状态；解析失败时回退为空词库，不再影响启动。
+- Room 的所有 Flow 增加 `catch` 兜底（异常时给出空数据），读写操作使用 `runCatching` 包裹，数据库异常不再导致进程崩溃。
+- 1→2 迁移改为幂等（列已存在时跳过 `ALTER TABLE`），并由 Robolectric 测试验证 v1 记录、默认值和新增表。
+- 动态取色增加异常回退；TTS 初始化、朗读和释放全部做异常保护。
+- 新增测试：`DateUtilsTest`、`MigrationTest`、`StartupSmokeTest`，运行 `gradle :app:testDebugUnitTest`。
 
 ## v2.0.0 相对 v1.0.0 的改动
 
