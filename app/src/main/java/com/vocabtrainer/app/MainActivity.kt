@@ -11,9 +11,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vocabtrainer.app.data.WordUnit
+import com.vocabtrainer.app.ui.FavoritesScreen
 import com.vocabtrainer.app.ui.HomeScreen
 import com.vocabtrainer.app.ui.ReviewListScreen
 import com.vocabtrainer.app.ui.ReviewScreen
+import com.vocabtrainer.app.ui.SearchScreen
 import com.vocabtrainer.app.ui.StudyScreen
 import com.vocabtrainer.app.ui.VocabTheme
 
@@ -33,6 +35,8 @@ private sealed interface Screen {
     data class Study(val unit: WordUnit) : Screen
     data object Review : Screen
     data object ReviewList : Screen
+    data object Favorites : Screen
+    data object Search : Screen
 }
 
 @Composable
@@ -48,7 +52,9 @@ fun VocabApp(viewModel: VocabViewModel = viewModel()) {
             viewModel = viewModel,
             onOpenUnit = { screen = Screen.Study(it) },
             onOpenReview = { screen = Screen.Review },
-            onOpenReviewList = { screen = Screen.ReviewList }
+            onOpenReviewList = { screen = Screen.ReviewList },
+            onOpenFavorites = { screen = Screen.Favorites },
+            onOpenSearch = { screen = Screen.Search }
         )
 
         is Screen.Study -> StudyScreen(
@@ -63,6 +69,16 @@ fun VocabApp(viewModel: VocabViewModel = viewModel()) {
         )
 
         Screen.ReviewList -> ReviewListScreen(
+            viewModel = viewModel,
+            onBack = { screen = Screen.Home }
+        )
+
+        Screen.Favorites -> FavoritesScreen(
+            viewModel = viewModel,
+            onBack = { screen = Screen.Home }
+        )
+
+        Screen.Search -> SearchScreen(
             viewModel = viewModel,
             onBack = { screen = Screen.Home }
         )
